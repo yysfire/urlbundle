@@ -299,8 +299,23 @@ func createZipArchive(files []string, baseDir, outputPath string) error {
 			return err
 		}
 
+		info, err := os.Stat(file)
+		if err != nil {
+			return err
+		}
+		// 创建ZIP文件头
+		header, err := zip.FileInfoHeader(info)
+		if err != nil {
+			return err
+		}
+
+		// 设置正确的文件名（解决中文问题），并使用 `/` 作为路径分割符
+		header.Name = filepath.ToSlash(relPath)
+		// 使用DEFLATE压缩算法
+		header.Method = zip.Deflate
+
 		// 创建ZIP条目
-		zipEntry, err := zipWriter.Create(relPath)
+		zipEntry, err := zipWriter.CreateHeader(header)
 		if err != nil {
 			return err
 		}
